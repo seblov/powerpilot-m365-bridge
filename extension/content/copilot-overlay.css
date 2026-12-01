@@ -1,0 +1,108 @@
+.powerpilot-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(116, 39, 116, 0.94), rgba(20, 128, 138, 0.94));
+  color: #ffffff;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  box-sizing: border-box;
+}
+
+.powerpilot-code-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.powerpilot-code-bar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.powerpilot-code-bar__meta {
+  opacity: 0.88;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.powerpilot-code-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.powerpilot-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 120ms ease, transform 80ms ease;
+}
+
+.powerpilot-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.powerpilot-btn:active {
+  transform: scale(0.97);
+}
+
+.powerpilot-btn--primary {
+  background: #ffffff;
+  color: #46175a;
+  border-color: #ffffff;
+}
+
+.powerpilot-btn--primary:hover {
+  background: #eef9fa;
+}
+
+.powerpilot-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 2147483647;
+  max-width: 360px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #1b1a29;
+  color: #ffffff;
+  border: 1px solid #1aa3ad;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  animation: powerpilotFadeIn 150ms ease-out;
+}
+
+@keyframes powerpilotFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

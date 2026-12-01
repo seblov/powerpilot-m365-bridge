@@ -1,0 +1,125 @@
+{
+  "manifest_version": 3,
+  "name": "PowerPilot M365 Bridge",
+  "version": "1.0.0",
+  "description": "Bridge M365 Copilot with Power Apps Studio, SharePoint Lists, and Power Automate using baseline M365 connectors.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open PowerPilot M365 Bridge",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "clipboardWrite",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "https://make.powerapps.com/*",
+    "https://*.powerapps.com/*",
+    "https://make.powerautomate.com/*",
+    "https://*.powerautomate.com/*",
+    "https://*.powerplatform.com/*",
+    "https://*.sharepoint.com/*",
+    "https://*.sharepoint.us/*",
+    "https://*.sharepoint.de/*",
+    "https://*.sharepoint.cn/*",
+    "https://m365.cloud.microsoft/*",
+    "https://copilot.cloud.microsoft/*",
+    "https://www.microsoft365.com/*",
+    "https://*.microsoft365.com/*",
+    "https://www.office.com/*",
+    "https://teams.microsoft.com/*",
+    "https://teams.cloud.microsoft/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://make.powerapps.com/*",
+        "https://*.powerapps.com/*",
+        "https://*.powerplatform.com/*"
+      ],
+      "js": [
+        "content/studio-main-bridge.js"
+      ],
+      "world": "MAIN",
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://make.powerapps.com/*",
+        "https://*.powerapps.com/*",
+        "https://*.powerplatform.com/*"
+      ],
+      "js": [
+        "content/studio-content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://m365.cloud.microsoft/*",
+        "https://copilot.cloud.microsoft/*",
+        "https://www.microsoft365.com/*",
+        "https://*.microsoft365.com/*",
+        "https://www.office.com/*",
+        "https://teams.microsoft.com/*",
+        "https://teams.cloud.microsoft/*"
+      ],
+      "js": [
+        "content/copilot-content.js"
+      ],
+      "css": [
+        "content/copilot-overlay.css"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.sharepoint.com/*",
+        "https://*.sharepoint.us/*",
+        "https://*.sharepoint.de/*",
+        "https://*.sharepoint.cn/*"
+      ],
+      "js": [
+        "content/sharepoint-content.js"
+      ],
+      "all_frames": false,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://make.powerautomate.com/*",
+        "https://*.powerautomate.com/*"
+      ],
+      "js": [
+        "content/powerautomate-content.js"
+      ],
+      "all_frames": false,
+      "run_at": "document_idle"
+    }
+  ]
+}

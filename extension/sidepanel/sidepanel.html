@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PowerPilot M365 Bridge</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header__brand">
+        <img src="../icons/icon32.png" alt="PowerPilot" class="header__logo" />
+        <div>
+          <h1 class="header__title">PowerPilot M365</h1>
+          <p class="header__subtitle">Copilot M365 ↔ Power Apps Studio</p>
+        </div>
+      </div>
+      <button id="btnRefreshTabs" class="icon-btn" title="Refresh connected tabs">↻</button>
+    </header>
+
+    <!-- Connection Status Strip -->
+    <section class="conn-strip">
+      <div class="conn-row">
+        <span id="dotStudio" class="status-dot status-dot--off"></span>
+        <label for="selectStudioTab" class="conn-label">Studio</label>
+        <select id="selectStudioTab" class="conn-select">
+          <option value="">No make.powerapps.com tab found</option>
+        </select>
+      </div>
+      <div class="conn-row">
+        <span id="dotSharePoint" class="status-dot status-dot--off"></span>
+        <label for="selectSharePointTab" class="conn-label">SharePt</label>
+        <select id="selectSharePointTab" class="conn-select">
+          <option value="">No SharePoint site tab (Console copy ok)</option>
+        </select>
+      </div>
+      <div class="conn-row">
+        <span id="dotFlow" class="status-dot status-dot--off"></span>
+        <label for="selectFlowTab" class="conn-label">Flow</label>
+        <select id="selectFlowTab" class="conn-select">
+          <option value="">No make.powerautomate.com tab (.zip export ok)</option>
+        </select>
+      </div>
+      <div class="conn-row">
+        <span id="dotCopilot" class="status-dot status-dot--off"></span>
+        <label for="selectCopilotTab" class="conn-label">Copilot</label>
+        <select id="selectCopilotTab" class="conn-select">
+          <option value="">No M365 Copilot tab (desktop/clipboard ok)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="execute" role="tab">⚡ Execute</button>
+      <button class="tab" data-tab="prompt" role="tab">💬 Copilot</button>
+      <button class="tab" data-tab="inspect" role="tab">🔍 Studio</button>
+      <button class="tab" data-tab="calibrate" role="tab">⚙ Calibrate</button>
+    </nav>
+
+    <!-- TAB 1: EXECUTE PLAN -->
+    <main id="panel-execute" class="panel is-active">
+      <div class="card">
+        <div class="card__header">
+          <span class="card__title">Copilot M365 Output / Plan / YAML</span>
+          <div class="btn-group">
+            <button id="btnPasteClipboard" class="btn btn--ghost btn--xs" title="Read from system clipboard">📋 Clipboard</button>
+            <button id="btnLoadSample" class="btn btn--ghost btn--xs" title="Load a sample Baseline M365 SharePoint responsive app">✨ Sample</button>
+          </div>
+        </div>
+        <textarea
+          id="txtPlanInput"
+          class="code-input"
+          rows="5"
+          placeholder="Click 'Send to Power Apps Studio' on any M365 Copilot response, or paste a PowerPilot JSON plan / Power Apps YAML / Power Fx formula here..."
+        ></textarea>
+        <div class="row-between mt-6">
+          <span id="lblCaptureSource" class="muted text-xs">Waiting for plan...</span>
+          <button id="btnParsePlan" class="btn btn--primary btn--sm">Parse &amp; Validate</button>
+        </div>
+      </div>
+
+      <!-- Lint & Free-Tier Compliance Banner -->
+      <div id="lintBanner" class="lint-banner hidden"></div>
+
+      <!-- Execution Controls -->
+      <div id="planSection" class="hidden">
+        <div class="card">
+          <div class="card__header">
+            <div>
+              <div id="lblPlanName" class="card__title">Plan</div>
+              <div id="lblPlanMeta" class="muted text-xs"></div>
+            </div>
+            <label class="checkbox-inline text-xs" title="Safety guard: enable only when you intend to delete controls">
+              <input type="checkbox" id="chkAllowDelete" />
+              <span>Allow delete</span>
+            </label>
+          </div>
+          <div class="runner-bar">
+            <button id="btnRunAll" class="btn btn--primary btn--sm">▶ Run All</button>
+            <button id="btnRunNext" class="btn btn--secondary btn--sm">⏭ Next Step</button>
+            <button id="btnStopRun" class="btn btn--danger btn--sm hidden">⏹ Stop</button>
+            <button id="btnResetPlan" class="btn btn--ghost btn--sm">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Step Queue -->
+        <div id="stepsList" class="steps-list"></div>
+      </div>
+
+      <!-- Execution Log -->
+      <details class="card log-card" open>
+        <summary class="card__title">Execution Log</summary>
+        <div id="execLog" class="exec-log">
+          <div class="log-entry log-entry--info">PowerPilot ready. Open make.powerapps.com and M365 Copilot to begin.</div>
+        </div>
+      </details>
+    </main>
+
+    <!-- TAB 2: M365 COPILOT PROMPT STUDIO -->
+    <main id="panel-prompt" class="panel">
+      <div class="card">
+        <div class="card__title mb-6">Target Form Factor</div>
+        <div class="segmented" id="formFactorGroup">
+          <button type="button" class="seg-btn is-active" data-value="responsive">Responsive (Both)</button>
+          <button type="button" class="seg-btn" data-value="desktop">Desktop 16:9</button>
+          <button type="button" class="seg-btn" data-value="mobile">Mobile 9:16</button>
+        </div>
+
+        <div class="card__title mt-10 mb-6">Baseline M365 Connectors (Standard / Free-Tier)</div>
+        <div id="connectorsGrid" class="connectors-grid"></div>
+
+        <label class="checkbox-inline mt-10 text-xs">
+          <input type="checkbox" id="chkIncludeContext" checked />
+          <span>Attach current Power Apps Studio context (Tree View, formula &amp; errors)</span>
+        </label>
+
+        <label for="txtAppGoal" class="card__title mt-10 block">What do you want M365 Copilot to build or update?</label>
+        <textarea
+          id="txtAppGoal"
+          class="text-input mt-4"
+          rows="4"
+          placeholder="Example: Build a responsive IT Equipment Request app backed by SharePoint list 'EquipmentRequests' with search, status filter (Pending/Approved/Issued), Office 365 user lookup, and a new request form."
+        ></textarea>
+
+        <div class="btn-stack mt-8">
+          <button id="btnInjectPrompt" class="btn btn--primary">🚀 Send Prompt to M365 Copilot Tab</button>
+          <div class="btn-row">
+            <button id="btnCopyPrompt" class="btn btn--secondary">📋 Copy Prompt</button>
+            <button id="btnCopyAgentDoc" class="btn btn--ghost" title="Copy reusable M365 Copilot Agent Builder system instructions">🤖 Copy Agent Setup</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title mb-4">Quick M365 Copilot Tips</div>
+        <ul class="tips-list">
+          <li><strong>Reusable Agent:</strong> In M365 Copilot, open <em>Create Agent</em> and paste the <em>Copy Agent Setup</em> instructions once — then every chat speaks PowerPilot natively!</li>
+          <li><strong>Two-Tab Workflow:</strong> Keep <code>m365.cloud.microsoft</code> in Tab 1 and <code>make.powerapps.com</code> in Tab 2, with this Side Panel pinned open.</li>
+          <li><strong>Edge Sidebar / Teams Desktop:</strong> No Copilot tab needed — just copy Copilot's reply and click <em>Clipboard</em> on the Execute tab!</li>
+        </ul>
+      </div>
+    </main>
+
+    <!-- TAB 3: STUDIO INSPECTOR -->
+    <main id="panel-inspect" class="panel">
+      <div class="card">
+        <div class="card__header">
+          <span class="card__title">Live Power Apps Studio State</span>
+          <button id="btnInspectStudio" class="btn btn--primary btn--xs">🔄 Inspect</button>
+        </div>
+
+        <div class="kv-grid mt-6">
+          <span class="muted">Active Control:</span>
+          <code id="inspControl">—</code>
+          <span class="muted">Active Property:</span>
+          <code id="inspProperty">—</code>
+          <span class="muted">Monaco Bridge:</span>
+          <code id="inspMethod">—</code>
+        </div>
+
+        <div class="card__title mt-10 mb-4">Current Formula Bar</div>
+        <pre id="inspFormula" class="code-preview">—</pre>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span class="card__title">Errors &amp; Diagnostics (<span id="inspErrorCount">0</span>)</span>
+          <button id="btnSendErrorsToCopilot" class="btn btn--secondary btn--xs">🔁 Fix in Copilot</button>
+        </div>
+        <div id="inspErrorsList" class="error-list mt-6">
+          <div class="muted text-xs">Click Inspect to read formula &amp; App Checker errors.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <span class="card__title">Tree View Controls (<span id="inspTreeCount">0</span>)</span>
+        </div>
+        <div id="inspTreeList" class="tree-list mt-6">
+          <div class="muted text-xs">Click Inspect to read controls from your open Canvas App.</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 4: SELECTOR CALIBRATOR -->
+    <main id="panel-calibrate" class="panel">
+      <div class="card">
+        <div class="card__header">
+          <span class="card__title">Studio DOM Diagnostics</span>
+          <button id="btnTestSelectors" class="btn btn--primary btn--xs">🩺 Self-Test</button>
+        </div>
+        <p class="muted text-xs mt-4">
+          Power Apps Studio updates its UI periodically. Run Self-Test to verify every hook, or click <strong>Pick</strong> to click an element directly in Studio and save a durable override.
+        </p>
+        <div id="selectorList" class="selector-list mt-8"></div>
+        <div class="row-between mt-10">
+          <button id="btnResetSelectors" class="btn btn--ghost btn--xs">Reset Overrides</button>
+          <span id="lblCalibrateStatus" class="muted text-xs"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

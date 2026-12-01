@@ -1,0 +1,55 @@
+{
+  "powerpilot": "1.0",
+  "appName": "IT Request Portal (Baseline M365 SharePoint)",
+  "formFactor": "responsive",
+  "dataSources": [
+    "SharePoint: ITRequests",
+    "Office 365 Users",
+    "Office 365 Outlook"
+  ],
+  "steps": [
+    {
+      "type": "manual_step",
+      "title": "Prepare SharePoint List & Standard M365 Connectors",
+      "instructions": "Before applying SharePoint-bound formulas, connect your baseline M365 data sources in Power Apps Studio (Data -> Add data).",
+      "checklist": [
+        "SharePoint list 'ITRequests' with columns: Title (Text), Category (Choice: Hardware/Software/Access), Status (Choice: New/In Progress/Resolved), RequesterEmail (Text), Details (Multi-line Text)",
+        "Add 'Office 365 Users' connector",
+        "Add 'Office 365 Outlook' connector (optional for confirmation emails)"
+      ]
+    },
+    {
+      "type": "set_property",
+      "title": "Define Responsive Breakpoints & Theme Tokens (App.Formulas)",
+      "control": "App",
+      "property": "Formulas",
+      "formula": "nfIsMobile = App.ActiveScreen.Size <= ScreenSize.Small;\nnfPad = If(nfIsMobile, 12, 24);\nnfPrimary = ColorValue(\"#0F6CBD\");\nnfSurface = ColorValue(\"#FFFFFF\");\nnfCanvasBg = ColorValue(\"#F3F4F6\");\nnfMe = User().Email;"
+    },
+    {
+      "type": "create_screen",
+      "title": "Create Dashboard Screen (scrRequests)",
+      "name": "scrRequests",
+      "layout": "Blank",
+      "skipIfExists": true
+    },
+    {
+      "type": "paste_yaml",
+      "title": "Build Responsive Header & Delegable Filter Bar",
+      "target": "scrRequests",
+      "yaml": "- conRoot_Requests:\n    Control: GroupContainer@1.3.0\n    Variant: AutoLayout\n    Properties:\n      LayoutDirection: =LayoutDirection.Vertical\n      Width: =Parent.Width\n      Height: =Parent.Height\n      Fill: =nfCanvasBg\n      LayoutGap: =12\n    Children:\n      - conHeader_Requests:\n          Control: GroupContainer@1.3.0\n          Variant: AutoLayout\n          Properties:\n            LayoutDirection: =LayoutDirection.Horizontal\n            LayoutAlignItems: =LayoutAlignItems.Center\n            Fill: =nfPrimary\n            Height: =60\n            Width: =Parent.Width\n            FillPortions: =0\n            PaddingLeft: =nfPad\n            PaddingRight: =nfPad\n          Children:\n            - lblHeading_Requests:\n                Control: Label@2.5.1\n                Properties:\n                  Text: =\"IT Request Portal\"\n                  Color: =Color.White\n                  Size: =If(nfIsMobile, 16, 20)\n                  FontWeight: =FontWeight.Semibold\n                  FillPortions: =1\n                  Height: =44\n            - btnNew_Requests:\n                Control: Classic/Button@2.2.0\n                Properties:\n                  Text: =\"+ New Request\"\n                  Fill: =Color.White\n                  Color: =nfPrimary\n                  Height: =40\n                  Width: =136\n                  FillPortions: =0\n                  OnSelect: =Navigate(scrNewRequest, ScreenTransition.Fade)\n      - conToolbar_Requests:\n          Control: GroupContainer@1.3.0\n          Variant: AutoLayout\n          Properties:\n            LayoutDirection: =If(nfIsMobile, LayoutDirection.Vertical, LayoutDirection.Horizontal)\n            LayoutGap: =10\n            PaddingLeft: =nfPad\n            PaddingRight: =nfPad\n            Height: =If(nfIsMobile, 108, 52)\n            Width: =Parent.Width\n            FillPortions: =0\n          Children:\n            - txtSearch_Requests:\n                Control: Classic/TextInput@2.3.2\n                Properties:\n                  Default: =\"\"\n                  HintText: =\"Search title prefix (delegable)...\"\n                  Height: =44\n                  FillPortions: =1\n            - drpStatus_Requests:\n                Control: Classic/DropDown@2.3.1\n                Properties:\n                  Items: =[\"All\", \"New\", \"In Progress\", \"Resolved\"]\n                  Height: =44\n                  Width: =If(nfIsMobile, Parent.Width, 200)\n                  FillPortions: =0"
+    },
+    {
+      "type": "create_screen",
+      "title": "Create New Request Screen (scrNewRequest)",
+      "name": "scrNewRequest",
+      "layout": "Blank",
+      "skipIfExists": true
+    },
+    {
+      "type": "paste_yaml",
+      "title": "Build Responsive New Request Form",
+      "target": "scrNewRequest",
+      "yaml": "- conRoot_NewReq:\n    Control: GroupContainer@1.3.0\n    Variant: AutoLayout\n    Properties:\n      LayoutDirection: =LayoutDirection.Vertical\n      Width: =Parent.Width\n      Height: =Parent.Height\n      Fill: =nfCanvasBg\n      PaddingTop: =nfPad\n      PaddingBottom: =nfPad\n      PaddingLeft: =nfPad\n      PaddingRight: =nfPad\n      LayoutGap: =12\n    Children:\n      - lblFormTitle_NewReq:\n          Control: Label@2.5.1\n          Properties:\n            Text: =\"Submit IT Request\"\n            Size: =20\n            FontWeight: =FontWeight.Semibold\n            Width: =Parent.Width\n            Height: =40\n      - txtTitle_NewReq:\n          Control: Classic/TextInput@2.3.2\n          Properties:\n            Default: =\"\"\n            HintText: =\"Short request summary...\"\n            Width: =Parent.Width\n            Height: =44\n      - drpCategory_NewReq:\n          Control: Classic/DropDown@2.3.1\n          Properties:\n            Items: =[\"Hardware\", \"Software\", \"Access\"]\n            Width: =Parent.Width\n            Height: =44\n      - btnSubmit_NewReq:\n          Control: Classic/Button@2.2.0\n          Properties:\n            Text: =\"Submit Request\"\n            Fill: =nfPrimary\n            Color: =Color.White\n            Width: =If(nfIsMobile, Parent.Width, 220)\n            Height: =44\n            OnSelect: |\n              =If(\n                IsBlank(Trim(txtTitle_NewReq.Text)),\n                Notify(\"Please enter a summary.\", NotificationType.Warning),\n                IfError(\n                  Patch(\n                    ITRequests,\n                    Defaults(ITRequests),\n                    {\n                      Title: Trim(txtTitle_NewReq.Text),\n                      Category: { Value: drpCategory_NewReq.Selected.Value },\n                      Status: { Value: \"New\" },\n                      RequesterEmail: nfMe\n                    }\n                  ),\n                  Notify(\"Save failed: \" & FirstError.Message, NotificationType.Error),\n                  Notify(\"Request submitted!\", NotificationType.Success);\n                  Reset(txtTitle_NewReq);\n                  Back()\n                )\n              )"
+    }
+  ]
+}
